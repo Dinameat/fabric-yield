@@ -6,7 +6,7 @@
 
 A small, educational Python CLI project that turns a **synthetic** list of pattern pieces into a fabric estimate: how many metres to buy, how much it costs, and how much of the fabric the pieces actually use.
 
-> **Status:** v0.1.0 working. `fabric_yield.py` and 28 unit tests are in place and passing. All data is made up for practice, not a real pattern or real fabric prices. Standard library only, Python 3.9+.
+> **Status:** v0.1.0 working. `fabric_yield.py` and 29 unit tests are in place and passing. All data is made up for practice, not a real pattern or real fabric prices. Standard library only, Python 3.9+.
 
 ## Why this project
 Capsule Mixer chose outfits from a wardrobe; WearLedger looked at what was actually worn. FabricYield goes one step earlier: before anything is cut, how much fabric does a garment need?
@@ -67,7 +67,7 @@ Exit codes: `0` success, `1` CLI usage error (unknown command, bad flag, non-num
 - Piece area (m²) = `width_cm × length_cm ÷ 10 000 × quantity`.
 - Raw metres for a fabric = `total area of its pieces ÷ roll width in metres × (1 + waste ÷ 100)`.
 - Metres to buy = raw metres **rounded up to the next 0.1 m** (you cannot buy 0.81 m of a 0.9 m cut), with a tiny tolerance so floating-point noise like `1.1000000000000003` does not add a spurious 0.1 m.
-- Cost = metres to buy × price per metre, rounded to cents half up (0.115 EUR → 0.12 EUR), ignoring binary floating-point noise.
+- Cost = metres to buy × price per metre, rounded to cents half up (0.115 EUR → 0.12 EUR), ignoring binary floating-point noise (tolerance of 9 decimal digits, so a real 0.1249996 EUR still rounds to 0.12).
 - Utilisation % = piece area ÷ (metres to buy × roll width) × 100 — the share of the purchased fabric the pieces actually cover.
 - Totals are summed from unrounded values and rounded once at the end, so the parts add up to the whole.
 - Ties are broken alphabetically (garment name or fabric ID) so output is the same on every run.
@@ -98,7 +98,7 @@ The five garments: linen shirt, wide-leg trousers, wrap dress, utility jacket, p
 
 ## Validation
 The program stops with exit code `2` and a clear message on stderr when:
-- a file is missing, is not valid UTF-8, has no header, or lacks a required column;
+- a file is missing, cannot be opened or read (for example a permissions or I/O error), is not valid UTF-8, has no header, or lacks a required column;
 - there are no fabrics or no pattern pieces;
 - a row has the wrong number of fields or an empty ID / name / garment;
 - a `fabric_id` or `piece_id` is duplicated, or a piece refers to an unknown fabric;

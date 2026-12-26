@@ -179,6 +179,8 @@ class FabricYieldTests(unittest.TestCase):
         self.assertEqual(fy.round_money(0.1 * 0.35), 0.04)
         self.assertEqual(fy.round_money(0.1 * 1.15), 0.12)
         self.assertEqual(fy.round_money(2.675), 2.68)
+        # A real value just below half a cent stays down; the noise tolerance is 9 digits.
+        self.assertEqual(fy.round_money(0.1249996), 0.12)
 
     def test_free_fabric_costs_zero(self) -> None:
         _write(
@@ -362,6 +364,25 @@ class FabricYieldTests(unittest.TestCase):
         self.setUp_fresh()
         _write(self.pieces_path, PIECE_HEADER, ["p1,linen shirt,front,100,inf,1,FAB_LINEN"])
         self._assert_data_error(("summary",), "invalid length_cm 'inf'")
+
+    def test_unreadable_file_is_a_data_error(self) -> None:
+        # An I/O problem must surface as a clean exit-2 error, never a traceback.
+        # A directory where a CSV is expected is one way to trigger it.
+        self.fabrics_path.unlink()
+        self.fabrics_path.mkdir()
+        code, out, err = _run(self._args("summary"))
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertTrue(err.startswith("Error: "), err)
+        self.assertIn("fabrics.csv", err)
+        self.assertTrue("cannot open file" in err or "cannot read file" in err, err)
+        self.fabrics_path.rmdir()
+        self.setUp_fresh()
+        self.pieces_path.unlink()
+        self.pieces_path.mkdir()
+        code_p, out_p, err_p = _run(self._args("summary"))
+        self.assertEqual(code_p, 2)
+        self.assertIn("pattern_pieces.csv", err_p)
 
     def test_malformed_rows(self) -> None:
         self.setUp_fresh()

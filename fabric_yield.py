@@ -136,8 +136,12 @@ def round_up_tenth(value: float) -> float:
 
 
 def round_money(value: float) -> float:
-    """Round EUR to cents, half up (0.115 -> 0.12), ignoring binary float noise."""
-    return float(Decimal(str(round(value, 6))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    """Round EUR to cents, half up (0.115 -> 0.12), ignoring binary float noise.
+
+    round(value, 9) first turns 0.1 * 0.35 = 0.034999999999999996 into 0.035,
+    while leaving a genuine value such as 0.1249996 below half a cent.
+    """
+    return float(Decimal(str(round(value, 9))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 # --------------------------------------------------------------------------- #
@@ -201,6 +205,8 @@ def load_fabrics(path: Path) -> dict[str, Fabric]:
         raise YieldDataError(f"{path}: file is not valid UTF-8 ({exc})") from exc
     except csv.Error as exc:
         raise YieldDataError(f"{path}: CSV error ({exc})") from exc
+    except OSError as exc:
+        raise YieldDataError(f"{path}: cannot read file ({exc})") from exc
 
     if not fabrics:
         raise YieldDataError(f"{path}: no fabrics found")
@@ -258,6 +264,8 @@ def load_pieces(path: Path, fabrics: dict[str, Fabric]) -> list[PatternPiece]:
         raise YieldDataError(f"{path}: file is not valid UTF-8 ({exc})") from exc
     except csv.Error as exc:
         raise YieldDataError(f"{path}: CSV error ({exc})") from exc
+    except OSError as exc:
+        raise YieldDataError(f"{path}: cannot read file ({exc})") from exc
 
     if not pieces:
         raise YieldDataError(f"{path}: no pattern pieces found")
@@ -268,7 +276,12 @@ def load_pieces(path: Path, fabrics: dict[str, Fabric]) -> list[PatternPiece]:
 # Calculations
 # --------------------------------------------------------------------------- #
 def _fabric_usage(fabric: Fabric, area_m2: float, waste_pct: float) -> dict[str, float]:
-    """Flat approximation: area / roll width, plus a flat waste percentage."""
+    """Flat approximation of metres needed for one fabric.
+
+    raw_metres already includes the flat waste percentage, as data_dictionary.md
+    defines it: area / roll width x (1 + waste / 100). buy_metres is that value
+    rounded up to the next 0.1 m, and cost uses buy_metres.
+    """
     factor = 1.0 + waste_pct / 100.0
     raw_metres = area_m2 / fabric.roll_width_m * factor
     buy_metres = round_up_tenth(raw_metres)
