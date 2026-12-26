@@ -1,0 +1,34 @@
+piece_id,garment,piece_name,width_cm,length_cm,quantity,fabric_id
+ls_front,linen shirt,front panel,32,76,1,FAB_LINEN
+ls_back,linen shirt,back panel,34,78,1,FAB_LINEN
+ls_sleeve,linen shirt,sleeve,38,60,2,FAB_LINEN
+ls_yoke,linen shirt,back yoke,34,14,1,FAB_LINEN
+ls_collar,linen shirt,collar,24,42,2,FAB_LINEN
+ls_cuff,linen shirt,cuff,12,26,2,FAB_LINEN
+ls_pocket,linen shirt,chest pocket,13,15,1,FAB_LINEN
+wt_front,wide-leg trousers,front leg,34,104,2,FAB_WOOL
+wt_back,wide-leg trousers,back leg,35,106,2,FAB_WOOL
+wt_waistband,wide-leg trousers,waistband,8,86,1,FAB_WOOL
+wt_pocket_bag,wide-leg trousers,pocket bag,20,30,2,FAB_WOOL
+wt_fly,wide-leg trousers,fly facing,8,22,1,FAB_WOOL
+wd_front,wrap dress,wrap front,44,112,2,FAB_CREPE
+wd_back,wrap dress,back panel,46,114,1,FAB_CREPE
+wd_sleeve,wrap dress,sleeve,36,58,2,FAB_CREPE
+wd_tie,wrap dress,waist tie,8,180,2,FAB_CREPE
+wd_facing,wrap dress,neck facing,7,70,1,FAB_CREPE
+wd_pocket,wrap dress,patch pocket,14,16,2,FAB_CREPE
+uj_front,utility jacket,front panel,36,70,2,FAB_DENIM
+uj_back,utility jacket,back panel,38,72,1,FAB_DENIM
+uj_sleeve,utility jacket,sleeve,40,64,2,FAB_DENIM
+uj_yoke,utility jacket,yoke,38,16,2,FAB_DENIM
+uj_collar,utility jacket,collar,26,44,2,FAB_DENIM
+uj_cuff,utility jacket,cuff,14,28,2,FAB_DENIM
+uj_pocket,utility jacket,bellows pocket,16,18,2,FAB_DENIM
+uj_flap,utility jacket,pocket flap,16,7,2,FAB_DENIM
+pb_front,poplin blouse,front panel,30,68,1,FAB_COTTON
+pb_back,poplin blouse,back panel,32,70,1,FAB_COTTON
+pb_sleeve,poplin blouse,sleeve,34,56,2,FAB_COTTON
+pb_yoke,poplin blouse,yoke,32,13,1,FAB_COTTON
+pb_placket,poplin blouse,button placket,5,72,1,FAB_COTTON
+pb_collar,poplin blouse,collar,22,38,2,FAB_COTTON
+pb_cuff,poplin blouse,cuff,11,24,2,FAB_COTTON

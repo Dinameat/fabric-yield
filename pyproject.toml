@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fabric-yield"
+version = "0.1.0"
+description = "Educational CLI for synthetic fabric estimates from pattern pieces."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+authors = [
+    { name = "Dina Torabi", email = "dina.torabi@gmail.com" },
+]
+license = { text = "GPL-3.0-or-later" }
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://github.com/Dinameat/fabric-yield"
+
+[project.scripts]
+fabric-yield = "fabric_yield:main"
+
+[tool.setuptools]
+py-modules = ["fabric_yield"]
