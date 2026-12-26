@@ -130,6 +130,11 @@ class FabricYieldTests(unittest.TestCase):
         self.assertEqual(payload["cost_eur"], 20.35)
         self.assertEqual(payload["pieces"][0]["piece_id"], "ls_front")
 
+    def test_garment_name_is_case_insensitive(self) -> None:
+        code, out, err = _run(self._args("garment", "  Linen SHIRT "))
+        self.assertEqual(code, 0, err)
+        self.assertIn("linen shirt — 1 pattern pieces", out)
+
     def test_expensive_ranking(self) -> None:
         code, out, err = _run(self._args("expensive", "--json"))
         self.assertEqual(code, 0)
@@ -160,6 +165,20 @@ class FabricYieldTests(unittest.TestCase):
         self.assertEqual(fy.round_up_tenth(0.1 * 11), 1.1)
         self.assertEqual(fy.round_up_tenth(0.7 + 0.4), 1.1)
         self.assertEqual(fy.round_up_tenth(0.0), 0.0)
+
+    def test_money_rounds_half_up(self) -> None:
+        # 10 x 10 cm on 100 cm wide cloth = 0.01 m2 -> 0.1 m to buy; 0.1 x 0.15 EUR = 0.015 EUR -> 0.02.
+        _write(self.fabrics_path, FABRIC_HEADER, ["FAB_CHEAP,cheap trim,100,0.15"])
+        _write(self.pieces_path, PIECE_HEADER, ["p1,tiny pouch,front,10,10,1,FAB_CHEAP"])
+        code, out, err = _run(self._args("summary", "--waste", "0", "--json"))
+        self.assertEqual(code, 0, err)
+        payload = json.loads(out)
+        self.assertEqual(payload["estimated_fabric_cost_eur"], 0.02)
+        self.assertEqual(payload["most_expensive_garment"]["cost_eur"], 0.02)
+        # 0.1 x 0.35 EUR = 0.035 EUR -> 0.04 (float noise must not turn it into 0.03).
+        self.assertEqual(fy.round_money(0.1 * 0.35), 0.04)
+        self.assertEqual(fy.round_money(0.1 * 1.15), 0.12)
+        self.assertEqual(fy.round_money(2.675), 2.68)
 
     def test_free_fabric_costs_zero(self) -> None:
         _write(

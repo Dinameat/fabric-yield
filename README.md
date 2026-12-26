@@ -6,7 +6,7 @@
 
 A small, educational Python CLI project that turns a **synthetic** list of pattern pieces into a fabric estimate: how many metres to buy, how much it costs, and how much of the fabric the pieces actually use.
 
-> **Status:** v0.1.0 working. `fabric_yield.py` and 26 unit tests are in place and passing. All data is made up for practice, not a real pattern or real fabric prices. Standard library only, Python 3.9+.
+> **Status:** v0.1.0 working. `fabric_yield.py` and 28 unit tests are in place and passing. All data is made up for practice, not a real pattern or real fabric prices. Standard library only, Python 3.9+.
 
 ## Why this project
 Capsule Mixer chose outfits from a wardrobe; WearLedger looked at what was actually worn. FabricYield goes one step earlier: before anything is cut, how much fabric does a garment need?
@@ -56,7 +56,7 @@ Pieces:
 Commands:
 - `summary` — totals, fabric to buy, cost, the most expensive garment and the largest fabric user.
 - `fabrics` — per fabric: pieces, area, raw metres, buy metres, cost, utilisation %.
-- `garment GARMENT` — one garment's pieces, area, fabric, metres to buy and cost. Quote names with spaces.
+- `garment GARMENT` — one garment's pieces, area, fabric, metres to buy and cost. Quote names with spaces; upper/lower case and extra spaces are ignored.
 - `expensive` — garments ranked by fabric cost, highest first.
 
 Flags: `--fabrics PATH`, `--pieces PATH` (defaults: `data/fabrics.csv` and `data/pattern_pieces.csv` next to the script), `--waste 10` (waste percentage, default 10, allowed range 0–100), `--json` (machine-readable output for any command). Flags work before or after the command name.
@@ -67,7 +67,7 @@ Exit codes: `0` success, `1` CLI usage error (unknown command, bad flag, non-num
 - Piece area (m²) = `width_cm × length_cm ÷ 10 000 × quantity`.
 - Raw metres for a fabric = `total area of its pieces ÷ roll width in metres × (1 + waste ÷ 100)`.
 - Metres to buy = raw metres **rounded up to the next 0.1 m** (you cannot buy 0.81 m of a 0.9 m cut), with a tiny tolerance so floating-point noise like `1.1000000000000003` does not add a spurious 0.1 m.
-- Cost = metres to buy × price per metre, rounded to cents for display.
+- Cost = metres to buy × price per metre, rounded to cents half up (0.115 EUR → 0.12 EUR), ignoring binary floating-point noise.
 - Utilisation % = piece area ÷ (metres to buy × roll width) × 100 — the share of the purchased fabric the pieces actually cover.
 - Totals are summed from unrounded values and rounded once at the end, so the parts add up to the whole.
 - Ties are broken alphabetically (garment name or fabric ID) so output is the same on every run.
@@ -105,7 +105,7 @@ The program stops with exit code `2` and a clear message on stderr when:
 - a width, length or quantity is not a number, is not positive, or quantity is not a whole number;
 - a price is not a number or is negative (a price of `0` is allowed, e.g. a free sample);
 - `--waste` is outside 0–100 (non-numeric `--waste` is a usage error, exit `1`);
-- `garment` names a garment that is not in the data.
+- `garment` names a garment that is not in the data (matching ignores case and stray spaces).
 
 Files saved from Excel with a UTF-8 BOM are read correctly, and extra columns beyond the required ones are ignored.
 

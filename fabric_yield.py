@@ -18,6 +18,7 @@ import math
 import sys
 from collections import defaultdict
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any, NoReturn
 
@@ -132,6 +133,11 @@ def validate_waste_pct(waste_pct: float) -> float:
 def round_up_tenth(value: float) -> float:
     """Round a non-negative metre value up to the next 0.1 m."""
     return math.ceil(value * 10.0 - 1e-9) / 10.0
+
+
+def round_money(value: float) -> float:
+    """Round EUR to cents, half up (0.115 -> 0.12), ignoring binary float noise."""
+    return float(Decimal(str(round(value, 6))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 # --------------------------------------------------------------------------- #
@@ -364,7 +370,7 @@ def _round_fabric_row(row: dict[str, Any]) -> dict[str, Any]:
         "area_m2": round(row["area_m2"], 4),
         "raw_metres": round(row["raw_metres"], 4),
         "buy_metres": round(row["buy_metres"], 1),
-        "cost_eur": round(row["cost_eur"], 2),
+        "cost_eur": round_money(row["cost_eur"]),
         "utilisation_pct": round(row["utilisation_pct"], 2),
     }
 
@@ -390,16 +396,16 @@ def build_summary(
         "waste_pct": waste_pct,
         "total_fabric_area_m2": round(total_area_m2, 2),
         "fabric_to_buy_m": round(total_buy_m, 2),
-        "estimated_fabric_cost_eur": round(total_cost_eur, 2),
+        "estimated_fabric_cost_eur": round_money(total_cost_eur),
         "most_expensive_garment": {
             "garment": most_expensive["garment"],
-            "cost_eur": round(most_expensive["cost_eur"], 2),
+            "cost_eur": round_money(most_expensive["cost_eur"]),
             "buy_metres": round(most_expensive["buy_metres"], 2),
             "primary_fabric": {
                 "fabric_id": primary["fabric"].fabric_id,
                 "fabric_name": primary["fabric"].fabric_name,
                 "buy_metres": round(primary["buy_metres"], 1),
-                "cost_eur": round(primary["cost_eur"], 2),
+                "cost_eur": round_money(primary["cost_eur"]),
             },
         },
         "largest_fabric_area": {
@@ -419,10 +425,13 @@ def build_garment_report(
     fabrics: dict[str, Fabric], pieces: list[PatternPiece], waste_pct: float, garment: str
 ) -> dict[str, Any]:
     rows = {row["garment"]: row for row in _garment_rows(fabrics, pieces, waste_pct)}
-    if garment not in rows:
+    # Match case-insensitively and ignore stray spaces, e.g. "  Linen Shirt ".
+    by_key = {name.strip().lower(): name for name in rows}
+    key = garment.strip().lower()
+    if key not in by_key:
         available = ", ".join(sorted(rows))
         raise YieldDataError(f"Unknown garment: {garment!r} (available: {available})")
-    row = rows[garment]
+    row = rows[by_key[key]]
     primary = row["primary_fabric"]
     return {
         "garment": row["garment"],
@@ -430,12 +439,12 @@ def build_garment_report(
         "cut_pieces": row["cut_pieces"],
         "area_m2": round(row["area_m2"], 4),
         "buy_metres": round(row["buy_metres"], 1),
-        "cost_eur": round(row["cost_eur"], 2),
+        "cost_eur": round_money(row["cost_eur"]),
         "primary_fabric": {
             "fabric_id": primary["fabric"].fabric_id,
             "fabric_name": primary["fabric"].fabric_name,
             "buy_metres": round(primary["buy_metres"], 1),
-            "cost_eur": round(primary["cost_eur"], 2),
+            "cost_eur": round_money(primary["cost_eur"]),
         },
         "fabrics": [_round_fabric_row(fr) for fr in row["fabrics"]],
         "pieces": [
@@ -467,7 +476,7 @@ def build_expensive(
             "cut_pieces": row["cut_pieces"],
             "area_m2": round(row["area_m2"], 2),
             "buy_metres": round(row["buy_metres"], 1),
-            "cost_eur": round(row["cost_eur"], 2),
+            "cost_eur": round_money(row["cost_eur"]),
         }
         for row in rows
     ]
